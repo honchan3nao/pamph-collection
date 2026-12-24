@@ -7,7 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PAMPH">
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23090b10'/%3E%3Crect x='34' y='28' width='112' height='124' rx='14' fill='%231b1f2c' stroke='%23eab308' stroke-width='6'/%3E%3Cpath d='M56 58h68M56 80h46' stroke='%23eab308' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='120' cy='124' r='16' fill='%23eab308'/%3E%3C/svg%3E">
+  <!-- iPhone Safari用アイコン（JSでSVG→PNG変換して反映） -->
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
   <link id="pwa-manifest" rel="manifest" href="">
   <title>PAMPH COLLECTION</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -583,9 +584,70 @@
     }
 
     /**
-     * PWA（ホーム画面に追加）用のManifestを単一ファイル内で動的生成
+     * PWA（ホーム画面に追加）用のManifestとiPhone用PNGアイコンを単一ファイル内で動的生成
+     * ※iOS SafariはSVGのapple-touch-iconに非対応なため、Canvasで180x180のPNGに変換する
      */
+    function generatePngAppIcon(size = 180) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const s = size / 180;
+
+        // 背景（ダークシアター）
+        ctx.fillStyle = '#090b10';
+        ctx.fillRect(0, 0, size, size);
+
+        // パンフレット本体（角丸カード）
+        ctx.fillStyle = '#1b1f2c';
+        ctx.strokeStyle = '#eab308';
+        ctx.lineWidth = 6 * s;
+        const rx = 36 * s, ry = 26 * s, rw = 108 * s, rh = 128 * s, r = 14 * s;
+        ctx.beginPath();
+        ctx.moveTo(rx + r, ry);
+        ctx.lineTo(rx + rw - r, ry);
+        ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + r);
+        ctx.lineTo(rx + rw, ry + rh - r);
+        ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - r, ry + rh);
+        ctx.lineTo(rx + r, ry + rh);
+        ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - r);
+        ctx.lineTo(rx, ry + r);
+        ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // タイトルライン
+        ctx.strokeStyle = '#eab308';
+        ctx.lineWidth = 8 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(56 * s, 58 * s);
+        ctx.lineTo(124 * s, 58 * s);
+        ctx.moveTo(56 * s, 82 * s);
+        ctx.lineTo(100 * s, 82 * s);
+        ctx.stroke();
+
+        // ゴールドアクセントの丸（チケット/ロゴ風）
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath();
+        ctx.arc(118 * s, 126 * s, 16 * s, 0, Math.PI * 2);
+        ctx.fill();
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
     function initPwaManifest() {
+      const iconPngUrl = generatePngAppIcon(180);
+      if (iconPngUrl) {
+        const appleIcon = document.getElementById('apple-touch-icon');
+        if (appleIcon) appleIcon.setAttribute('href', iconPngUrl);
+      }
+
       const manifest = {
         name: 'PAMPH COLLECTION',
         short_name: 'PAMPH',
@@ -594,13 +656,13 @@
         display: 'standalone',
         background_color: '#090b10',
         theme_color: '#090b10',
-        icons: [
+        icons: iconPngUrl ? [
           {
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090b10'/%3E%3Crect x='36' y='30' width='120' height='132' rx='16' fill='%231b1f2c' stroke='%23eab308' stroke-width='7'/%3E%3Cpath d='M60 62h72M60 86h50' stroke='%23eab308' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='128' cy='132' r='18' fill='%23eab308'/%3E%3C/svg%3E",
-            sizes: '192x192',
-            type: 'image/svg+xml'
+            src: iconPngUrl,
+            sizes: '180x180',
+            type: 'image/png'
           }
-        ]
+        ] : []
       };
       try {
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
