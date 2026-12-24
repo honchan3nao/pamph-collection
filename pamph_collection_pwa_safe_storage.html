@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PAMPH">
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23090b10'/%3E%3Crect x='34' y='28' width='112' height='124' rx='14' fill='%231b1f2c' stroke='%23eab308' stroke-width='6'/%3E%3Cpath d='M56 58h68M56 80h46' stroke='%23eab308' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='120' cy='124' r='16' fill='%23eab308'/%3E%3C/svg%3E">
+  <link id="pwa-manifest" rel="manifest" href="">
+  <title>PAMPH COLLECTION</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            theater: {
+              bg: '#090b10',
+              surface: '#12151e',
+              elevated: '#1b1f2c',
+              border: '#272d3d',
+              gold: '#eab308',
+              goldHover: '#facc15',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 横スクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    body {
+      background-color: #05060a;
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .poster-aspect { aspect-ratio: 2 / 3; }
+
+    .glass-header {
+      background: rgba(9, 11, 16, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+
+    .poster-card:active { transform: scale(0.96); }
+
+    .pb-safe { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+    .pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex justify-center bg-[#05060a]">
+
+  <!-- スマホ最適化コンテナ -->
+  <div class="w-full max-w-[480px] min-h-screen bg-theater-bg relative shadow-2xl border-x border-theater-border/40 flex flex-col">
+
+    <!-- シンプル固定ヘッダー -->
+    <header class="sticky top-0 z-30 glass-header border-b border-theater-border/70 pt-safe">
+      <div class="px-4 pt-2.5 pb-2.5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <!-- アプリタイトル ＆ 所持数バッジ -->
+          <div class="flex items-center gap-2 min-w-0">
+            <h1 class="text-base font-extrabold tracking-wide text-white truncate">
+              PAMPH <span class="text-theater-gold">COLLECTION</span>
+            </h1>
+            <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-[11px] font-bold text-theater-gold tabular-nums">
+              <span id="total-owned-count">0</span>冊
+            </span>
+          </div>
+
+          <!-- 右側アクション（登録ボタン） -->
+          <button
+            id="header-add-btn"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 text-zinc-950 text-xs font-bold shadow-md shadow-yellow-500/20 active:scale-95 transition-transform"
+          >
+            ＋ 登録
+          </button>
+        </div>
+
+        <!-- リアルタイム予測変換検索バー -->
+        <div class="relative" id="search-container">
+          <div class="relative flex items-center">
+            <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+            </svg>
+            <input
+              type="text"
+              id="search-input"
+              autocomplete="off"
+              placeholder="邦題・ひらがな・カタカナ・原題で検索..."
+              class="w-full bg-theater-surface border border-theater-border focus:border-theater-gold focus:ring-1 focus:ring-theater-gold/40 text-sm text-white placeholder-zinc-500 rounded-xl pl-10 pr-9 py-2.5 outline-none transition-all"
+            />
+            <button
+              id="search-clear"
+              type="button"
+              class="hidden absolute right-2.5 p-1 text-zinc-400 hover:text-white rounded-full"
+              aria-label="検索をクリア"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- 予測変換＆所持チェックドロップダウン -->
+          <div
+            id="suggest-dropdown"
+            class="hidden absolute left-0 right-0 mt-1.5 bg-theater-elevated border border-theater-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden z-50 max-h-[60vh] overflow-y-auto"
+          >
+            <div class="px-3 py-1.5 border-b border-theater-border/60 bg-theater-surface/90 flex items-center justify-between">
+              <span class="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">所持パンフ検索</span>
+              <span id="suggest-count" class="text-[10px] text-zinc-500"></span>
+            </div>
+            <ul id="suggest-list" class="divide-y divide-theater-border/40"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 絞り込みチップ＆並び替え -->
+      <div class="px-4 pb-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1" id="filter-tabs">
+          <button data-filter="all" class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-theater-gold text-zinc-950">すべて</button>
+          <button data-filter="standard" class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-theater-surface text-zinc-300 border border-theater-border hover:border-zinc-500">通常版</button>
+          <button data-filter="deluxe" class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-theater-surface text-zinc-300 border border-theater-border hover:border-zinc-500">豪華版</button>
+          <button data-filter="special" class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-theater-surface text-zinc-300 border border-theater-border hover:border-zinc-500">特別・初回版</button>
+          <button data-filter="resale" class="filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-theater-surface text-zinc-300 border border-theater-border hover:border-zinc-500">再販版</button>
+        </div>
+
+        <!-- 並び替えセレクト -->
+        <div class="relative shrink-0">
+          <select
+            id="sort-select"
+            aria-label="並び替え"
+            class="appearance-none bg-theater-surface border border-theater-border text-zinc-300 text-[11px] font-medium rounded-lg pl-2.5 pr-6 py-1.5 outline-none focus:border-theater-gold"
+          >
+            <option value="addedDesc">登録が新しい順</option>
+            <option value="yearDesc">公開年が新しい順</option>
+            <option value="titleAsc">タイトル順</option>
+          </select>
+          <svg class="w-3 h-3 text-zinc-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ（3列ポスターグリッド） -->
+    <main class="flex-1 px-3 py-4">
+      <!-- 絞り込み結果ステータス -->
+      <div id="filter-status" class="hidden mb-3 px-1 flex items-center justify-between text-xs text-zinc-400">
+        <span id="filter-status-text"></span>
+        <button id="reset-filters-btn" class="text-theater-gold font-medium hover:underline">リセット</button>
+      </div>
+
+      <!-- グリッド -->
+      <div id="movie-grid" class="grid grid-cols-3 gap-2.5"></div>
+
+      <!-- 空状態 -->
+      <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center px-6">
+        <div class="w-16 h-16 rounded-2xl bg-theater-surface border border-theater-border flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-zinc-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+          </svg>
+        </div>
+        <p class="text-sm font-semibold text-zinc-300 mb-1">該当するパンフレットがありません</p>
+        <p class="text-xs text-zinc-500 mb-5">検索条件を変更するか、新しく登録してください。</p>
+        <button id="empty-add-btn" class="px-5 py-2.5 rounded-full bg-theater-gold text-zinc-950 font-bold text-xs shadow-lg shadow-yellow-500/20 active:scale-95 transition-transform">
+          ＋ パンフを登録する
+        </button>
+      </div>
+    </main>
+
+    <!-- フッター（控えめなJSONバックアップ / 復元） -->
+    <footer class="px-4 py-4 pb-safe border-t border-theater-border/40 flex items-center justify-between text-[11px] text-zinc-500">
+      <span>データはiPhone内に自動保存</span>
+      <div class="flex items-center gap-3">
+        <button id="export-json-btn" type="button" class="inline-flex items-center gap-1 hover:text-theater-gold transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          バックアップ
+        </button>
+        <label class="cursor-pointer inline-flex items-center gap-1 hover:text-theater-gold transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+          復元
+          <input type="file" id="import-json-input" accept="application/json,.json" class="hidden">
+        </label>
+      </div>
+    </footer>
+
+    <!-- 新規登録 / 編集モーダル -->
+    <div id="form-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+      <div class="absolute inset-0 bg-black/75 backdrop-blur-sm animate-fade-in" id="form-modal-backdrop"></div>
+      <div class="relative w-full max-w-[480px] max-h-[92vh] bg-theater-surface border-t sm:border border-theater-border rounded-t-3xl sm:rounded-2xl flex flex-col animate-slide-up overflow-hidden">
+        <!-- モーダルヘッダー -->
+        <div class="px-5 py-4 border-b border-theater-border flex items-center justify-between shrink-0 bg-theater-surface">
+          <h2 id="form-modal-title" class="text-base font-bold text-white">パンフレットを登録</h2>
+          <button id="form-modal-close" type="button" class="p-1.5 rounded-full bg-theater-elevated text-zinc-400 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- フォーム本体 -->
+        <form id="movie-form" class="overflow-y-auto px-5 py-4 space-y-4 pb-safe">
+          <input type="hidden" id="form-movie-id">
+
+          <!-- 表紙画像プレビュー＆アップロード -->
+          <div class="flex items-start gap-4">
+            <div id="form-image-preview" class="w-24 poster-aspect rounded-lg overflow-hidden border border-theater-border bg-theater-bg shrink-0 shadow-md"></div>
+            <div class="flex-1 space-y-2 pt-1">
+              <p class="text-xs font-semibold text-zinc-200">パンフ表紙画像</p>
+              <p class="text-[11px] text-zinc-500 leading-relaxed">撮影した実物の表紙や画像を登録できます。未選択時はポスター風カードを表示します。</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-theater-elevated border border-theater-border hover:border-theater-gold text-xs font-medium text-white transition-colors">
+                  <svg class="w-3.5 h-3.5 text-theater-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                  </svg>
+                  写真を選択
+                  <input type="file" id="form-image-input" accept="image/*" class="hidden">
+                </label>
+                <button type="button" id="form-image-clear" class="hidden px-3 py-2 rounded-lg bg-theater-bg border border-theater-border text-xs text-zinc-400 hover:text-red-400">
+                  画像を外す
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- タイトル・読み入力 -->
+          <div class="space-y-3">
+            <div class="relative" id="autofill-container">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-semibold text-zinc-300">邦題 <span class="text-theater-gold">*</span></label>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    id="autofill-search-btn"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-theater-gold/15 border border-theater-gold/50 text-[11px] font-bold text-theater-gold hover:bg-theater-gold/25 active:scale-95 transition-all"
+                  >
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+                    </svg>
+                    自動取得
+                  </button>
+                  <button
+                    type="button"
+                    id="tmdb-settings-toggle"
+                    class="px-2 py-1 rounded-lg bg-theater-bg border border-theater-border text-[10px] text-zinc-400 hover:text-white transition-colors"
+                    title="TMDB API設定"
+                  >
+                    API設定
+                  </button>
+                </div>
+              </div>
+              <input type="text" id="form-title" required autocomplete="off" placeholder="例：オデッセイ（入力すると候補が出ます）" class="w-full bg-theater-bg border border-theater-border focus:border-theater-gold rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none">
+
+              <!-- 邦題からの予測変換・自動取得ドロップダウン -->
+              <div
+                id="autofill-dropdown"
+                class="hidden absolute left-0 right-0 mt-1.5 bg-theater-elevated border border-theater-gold/50 rounded-xl shadow-2xl shadow-black/80 overflow-hidden z-50 max-h-60 overflow-y-auto"
+              >
+                <div class="px-3 py-1.5 border-b border-theater-border/70 bg-theater-surface/95 flex items-center justify-between">
+                  <span class="text-[10px] font-bold tracking-wider text-theater-gold uppercase">自動取得候補（タップで反映）</span>
+                  <span id="autofill-source-label" class="text-[10px] text-zinc-400"></span>
+                </div>
+                <ul id="autofill-list" class="divide-y divide-theater-border/40"></ul>
+              </div>
+
+              <!-- 任意TMDB APIキー設定パネル -->
+              <div id="tmdb-settings-panel" class="hidden mt-2 p-3 rounded-xl bg-theater-bg border border-theater-border space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-zinc-200">TMDB APIキー（任意・端末内保存）</span>
+                  <span id="tmdb-key-status" class="text-[10px] text-zinc-500"></span>
+                </div>
+                <p class="text-[10px] text-zinc-500 leading-relaxed">未設定でも内蔵DBで自動入力できます。設定すると最新作もTMDBから検索します。</p>
+                <div class="flex gap-2">
+                  <input type="password" id="tmdb-api-key-input" placeholder="TMDB v3 API Key" class="flex-1 bg-theater-surface border border-theater-border focus:border-theater-gold rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
+                  <button type="button" id="tmdb-api-key-save" class="px-3 py-1.5 rounded-lg bg-theater-gold text-zinc-950 text-xs font-bold">保存</button>
+                  <button type="button" id="tmdb-api-key-clear" class="px-2.5 py-1.5 rounded-lg bg-theater-surface border border-theater-border text-xs text-zinc-400 hover:text-red-400">削除</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 自動入力ステータス＆修正案内バナー -->
+            <div id="autofill-banner" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-xs text-emerald-200 flex items-start gap-2">
+              <span class="text-emerald-400 font-bold shrink-0">✓</span>
+              <span id="autofill-banner-text" class="leading-relaxed">自動入力しました。間違いがあれば下の項目を直接修正して保存してください</span>
+            </div>
+
+            <!-- 所持済み重複チェック警告 -->
+            <div id="duplicate-warning" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/50 text-xs text-amber-200 flex items-start justify-between gap-2">
+              <div class="leading-relaxed">
+                <span class="font-bold text-amber-400">すでに所持登録があります：</span>
+                <span id="duplicate-warning-text"></span>
+              </div>
+              <button type="button" id="duplicate-open-detail" class="shrink-0 px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-[10px] font-bold text-amber-200">確認</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">ふりがな（ひらがな）</label>
+                <input type="text" id="form-hiragana" placeholder="例：おでっせい" class="w-full bg-theater-bg border border-theater-border focus:border-theater-gold rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">カタカナ表記</label>
+                <input type="text" id="form-katakana" placeholder="例：オデッセイ" class="w-full bg-theater-bg border border-theater-border focus:border-theater-gold rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">原題（英語）</label>
+                <input type="text" id="form-original-en" placeholder="例：The Martian" class="w-full bg-theater-bg border border-theater-border focus:border-theater-gold rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">原題カタカナ</label>
+                <input type="text" id="form-original-ja" placeholder="例：ザ・マーシャン" class="w-full bg-theater-bg border border-theater-border focus:border-theater-gold rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- 公開日・公開年 -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">公開日</label>
+              <input type="date" id="form-release-date" class="w-full bg-theater-bg border border-theater-border focus:border-theater-gold rounded-xl px-3 py-2 text-xs text-white outline-none tabular-nums">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">公開年</label>
+              <input type="number" id="form-year" min="1900" max="2035" placeholder="2024" class="w-full bg-theater-bg border border-theater-border focus:border-theater-gold rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-600 outline-none tabular-nums">
+            </div>
+          </div>
+
+          <!-- エディション選択（複数選択） -->
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-2">エディション（複数選択可） <span class="text-theater-gold">*</span></label>
+            <div class="grid grid-cols-2 gap-2" id="form-editions">
+              <label class="cursor-pointer flex items-center gap-2 bg-theater-bg border border-theater-border rounded-xl px-3 py-2.5 transition-colors has-[:checked]:border-zinc-400 has-[:checked]:bg-zinc-800/70">
+                <input type="checkbox" value="standard" class="accent-zinc-300 w-4 h-4">
+                <span class="text-xs font-medium text-zinc-200">通常版</span>
+              </label>
+              <label class="cursor-pointer flex items-center gap-2 bg-theater-bg border border-theater-border rounded-xl px-3 py-2.5 transition-colors has-[:checked]:border-theater-gold has-[:checked]:bg-yellow-500/10">
+                <input type="checkbox" value="deluxe" class="accent-yellow-500 w-4 h-4">
+                <span class="text-xs font-medium text-yellow-300">豪華版</span>
+              </label>
+              <label class="cursor-pointer flex items-center gap-2 bg-theater-bg border border-theater-border rounded-xl px-3 py-2.5 transition-colors has-[:checked]:border-violet-400 has-[:checked]:bg-violet-500/10">
+                <input type="checkbox" value="special" class="accent-violet-400 w-4 h-4">
+                <span class="text-xs font-medium text-violet-300">特別・初回版</span>
+              </label>
+              <label class="cursor-pointer flex items-center gap-2 bg-theater-bg border border-theater-border rounded-xl px-3 py-2.5 transition-colors has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-500/10">
+                <input type="checkbox" value="resale" class="accent-emerald-400 w-4 h-4">
+                <span class="text-xs font-medium text-emerald-300">再販版</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- メモ -->
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">メモ（購入劇場・価格・感想など）</label>
+            <textarea id="form-memo" rows="2" placeholder="例：京都シネマで購入。900円。装丁が最高！" class="w-full bg-theater-bg border border-theater-border focus:border-theater-gold rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-600 outline-none resize-none"></textarea>
+          </div>
+
+          <!-- 保存ボタン -->
+          <div class="pt-2">
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 text-zinc-950 font-bold text-sm shadow-lg shadow-yellow-500/20 active:scale-[0.98] transition-transform">
+              保存する
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 詳細表示モーダル -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center">
+      <div class="absolute inset-0 bg-black/80 backdrop-blur-sm animate-fade-in" id="detail-modal-backdrop"></div>
+      <div class="relative w-full max-w-[480px] max-h-[90vh] bg-theater-surface border-t sm:border border-theater-border rounded-t-3xl sm:rounded-2xl flex flex-col animate-slide-up overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-theater-border flex items-center justify-between shrink-0">
+          <span class="text-xs font-semibold text-zinc-400 tracking-wider uppercase">パンフレット詳細</span>
+          <button id="detail-modal-close" type="button" class="p-1.5 rounded-full bg-theater-elevated text-zinc-400 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="overflow-y-auto px-5 py-5 pb-safe space-y-5" id="detail-content"></div>
+      </div>
+    </div>
+
+    <!-- 確認モーダル（confirm()の代替） -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" id="confirm-backdrop"></div>
+      <div class="relative w-full max-w-[320px] bg-theater-elevated border border-theater-border rounded-2xl p-5 shadow-2xl text-center">
+        <div class="w-12 h-12 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </div>
+        <h3 id="confirm-title" class="text-sm font-bold text-white mb-1">本当に削除しますか？</h3>
+        <p id="confirm-text" class="text-xs text-zinc-400 mb-5"></p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="confirm-cancel" type="button" class="py-2.5 rounded-xl bg-theater-surface border border-theater-border text-xs font-semibold text-zinc-300">キャンセル</button>
+          <button id="confirm-ok" type="button" class="py-2.5 rounded-xl bg-red-500 text-white text-xs font-bold shadow-lg shadow-red-500/20">削除する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-full bg-zinc-900 border border-theater-gold/50 text-xs font-semibold text-white shadow-2xl flex items-center gap-2 whitespace-nowrap">
+      <span class="w-2 h-2 rounded-full bg-theater-gold"></span>
+      <span id="toast-message"></span>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * 定数・設定
+     * ※今後アプリを修正してもデータが消えないよう STORAGE_KEY は固定し、
+     *   スキーマバージョン管理（DATA_VERSION）で安全にマイグレーションする。
+     */
+    const STORAGE_KEY = 'pamph_collection_owned_v3';
+    const DATA_VERSION = 1;
+    const TMDB_KEY_STORAGE = 'pamph_tmdb_api_key_v1';
+
+    const EDITION_META = {
+      standard: {
+        label: '通常版',
+        short: '通常',
+        badgeClass: 'bg-zinc-900/85 border border-zinc-500/60 text-zinc-200'
+      },
+      deluxe: {
+        label: '豪華版',
+        short: '豪華',
+        badgeClass: 'bg-yellow-500/20 border border-yellow-400/70 text-yellow-200 font-bold'
+      },
+      special: {
+        label: '特別・初回版',
+        short: '特別',
+        badgeClass: 'bg-violet-500/20 border border-violet-400/70 text-violet-200 font-bold'
+      },
+      resale: {
+        label: '再販版',
+        short: '再販',
+        badgeClass: 'bg-emerald-500/20 border border-emerald-400/70 text-emerald-200 font-bold'
+      }
+    };
+
+    const POSTER_PALETTES = [
+      ['#1e293b', '#0f172a', '#eab308'],
+      ['#3b0764', '#1e1b4b', '#c084fc'],
+      ['#064e3b', '#022c22', '#34d399'],
+      ['#450a0a', '#1c1917', '#f87171'],
+      ['#0c4a6e', '#082f49', '#38bdf8'],
+      ['#422006', '#1c1917', '#fbbf24']
+    ];
+
+    const BUILTIN_MOVIE_DB = [
+      { title: 'オデッセイ', hiragana: 'おでっせい', katakana: 'オデッセイ', originalEn: 'The Martian', originalJa: 'ザ・マーシャン', releaseDate: '2016-02-05', year: 2016, paletteIndex: 5, posterUrl: null },
+      { title: 'インターステラー', hiragana: 'いんたーすてらー', katakana: 'インターステラー', originalEn: 'Interstellar', originalJa: 'インターステラー', releaseDate: '2014-11-22', year: 2014, paletteIndex: 0, posterUrl: null },
+      { title: 'オッペンハイマー', hiragana: 'おっぺんはいまー', katakana: 'オッペンハイマー', originalEn: 'Oppenheimer', originalJa: 'オッペンハイマー', releaseDate: '2024-03-29', year: 2024, paletteIndex: 3, posterUrl: null },
+      { title: 'デューン 砂の惑星 PART2', hiragana: 'でゅーん すなのわくせい ぱーと2', katakana: 'デューン スナノワクセイ パート2', originalEn: 'Dune: Part Two', originalJa: 'デューン パート2', releaseDate: '2024-03-15', year: 2024, paletteIndex: 5, posterUrl: null },
+      { title: 'ダークナイト', hiragana: 'だーくないと', katakana: 'ダークナイト', originalEn: 'The Dark Knight', originalJa: 'ザ・ダークナイト', releaseDate: '2008-08-09', year: 2008, paletteIndex: 0, posterUrl: null },
+      { title: 'インセプション', hiragana: 'いんせぷしょん', katakana: 'インセプション', originalEn: 'Inception', originalJa: 'インセプション', releaseDate: '2010-07-23', year: 2010, paletteIndex: 4, posterUrl: null },
+      { title: 'TENET テネット', hiragana: 'てねっと', katakana: 'テネット', originalEn: 'Tenet', originalJa: 'テネット', releaseDate: '2020-09-18', year: 2020, paletteIndex: 4, posterUrl: null },
+      { title: 'ブレードランナー 2049', hiragana: 'ぶれーどらんなー', katakana: 'ブレードランナー', originalEn: 'Blade Runner 2049', originalJa: 'ブレードランナー2049', releaseDate: '2017-10-27', year: 2017, paletteIndex: 1, posterUrl: null },
+      { title: 'ラ・ラ・ランド', hiragana: 'らららんど', katakana: 'ララランド', originalEn: 'La La Land', originalJa: 'ラ・ラ・ランド', releaseDate: '2017-02-24', year: 2017, paletteIndex: 1, posterUrl: null },
+      { title: 'セッション', hiragana: 'せっしょん', katakana: 'セッション', originalEn: 'Whiplash', originalJa: 'ウィップラッシュ', releaseDate: '2015-04-17', year: 2015, paletteIndex: 3, posterUrl: null },
+      { title: 'トップガン マーヴェリック', hiragana: 'とっぷがん まーゔぇりっく', katakana: 'トップガン マーヴェリック', originalEn: 'Top Gun: Maverick', originalJa: 'トップガン マーヴェリック', releaseDate: '2022-05-27', year: 2022, paletteIndex: 0, posterUrl: null },
+      { title: 'パラサイト 半地下の家族', hiragana: 'ぱらさいと はんちかのかぞく', katakana: 'パラサイト', originalEn: 'Parasite', originalJa: 'パラサイト', releaseDate: '2020-01-10', year: 2020, paletteIndex: 2, posterUrl: null },
+      { title: 'ゴジラ-1.0', hiragana: 'ごじら まいなすわん', katakana: 'ゴジラ マイナスワン', originalEn: 'Godzilla Minus One', originalJa: 'ゴジラ マイナスワン', releaseDate: '2023-11-03', year: 2023, paletteIndex: 3, posterUrl: null },
+      { title: 'ファースト・スラムダンク', hiragana: 'ふぁーすと すらむだんく', katakana: 'スラムダンク', originalEn: 'The First Slam Dunk', originalJa: 'ザ・ファースト・スラムダンク', releaseDate: '2022-12-03', year: 2022, paletteIndex: 3, posterUrl: null },
+      { title: '君たちはどう生きるか', hiragana: 'きみたちはどういきるか', katakana: 'キミタチハドウイキルカ', originalEn: 'The Boy and the Heron', originalJa: 'ザ・ボーイ・アンド・ザ・ヘロン', releaseDate: '2023-07-14', year: 2023, paletteIndex: 2, posterUrl: null },
+      { title: 'マッドマックス 怒りのデス・ロード', hiragana: 'まっどまっくす いかりのですろーど', katakana: 'マッドマックス', originalEn: 'Mad Max: Fury Road', originalJa: 'マッドマックス フューリーロード', releaseDate: '2015-06-20', year: 2015, paletteIndex: 5, posterUrl: null }
+    ];
+
+    const INITIAL_MOVIES = [
+      {
+        id: 'm_init_1',
+        title: 'オデッセイ',
+        hiragana: 'おでっせい',
+        katakana: 'オデッセイ',
+        originalEn: 'The Martian',
+        originalJa: 'ザ・マーシャン',
+        releaseDate: '2016-02-05',
+        year: 2016,
+        editions: ['standard', 'deluxe'],
+        memo: 'リバイバル上映でパンフを再確認したくて登録！',
+        image: null,
+        posterUrl: null,
+        paletteIndex: 5,
+        addedAt: Math.floor(Date.now() / 1000) - 300
+      },
+      {
+        id: 'm_init_2',
+        title: 'オッペンハイマー',
+        hiragana: 'おっぺんはいまー',
+        katakana: 'オッペンハイマー',
+        originalEn: 'Oppenheimer',
+        originalJa: 'オッペンハイマー',
+        releaseDate: '2024-03-29',
+        year: 2024,
+        editions: ['deluxe'],
+        memo: 'IMAX鑑賞時に購入。装丁が最高。',
+        image: null,
+        posterUrl: null,
+        paletteIndex: 3,
+        addedAt: Math.floor(Date.now() / 1000) - 200
+      },
+      {
+        id: 'm_init_3',
+        title: 'デューン 砂の惑星 PART2',
+        hiragana: 'でゅーん すなのわくせい ぱーと2',
+        katakana: 'デューン スナノワクセイ パート2',
+        originalEn: 'Dune: Part Two',
+        originalJa: 'デューン パート2',
+        releaseDate: '2024-03-15',
+        year: 2024,
+        editions: ['standard'],
+        memo: '',
+        image: null,
+        posterUrl: null,
+        paletteIndex: 5,
+        addedAt: Math.floor(Date.now() / 1000) - 100
+      }
+    ];
+
+    // アプリ状態
+    let movies = [];
+    let currentFilter = 'all';
+    let currentSort = 'addedDesc';
+    let currentSearchQuery = '';
+    let formCurrentImageData = null;
+    let formAutoPosterUrl = null;
+    let formImageSource = 'none';
+    let duplicateMatchMovieId = null;
+    let confirmCallback = null;
+
+    function getTmdbApiKey() {
+      try {
+        return (localStorage.getItem(TMDB_KEY_STORAGE) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function hiraToKata(str) {
+      if (!str) return '';
+      return str.replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+    }
+
+    function estimateHiraganaFromText(title, originalEn) {
+      const target = (title || originalEn || '').trim();
+      if (!target) return '';
+      return target.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    }
+
+    /**
+     * PWA（ホーム画面に追加）用のManifestを単一ファイル内で動的生成
+     */
+    function initPwaManifest() {
+      const manifest = {
+        name: 'PAMPH COLLECTION',
+        short_name: 'PAMPH',
+        description: '映画パンフレットの所持確認・コレクション管理アプリ',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#090b10',
+        theme_color: '#090b10',
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090b10'/%3E%3Crect x='36' y='30' width='120' height='132' rx='16' fill='%231b1f2c' stroke='%23eab308' stroke-width='7'/%3E%3Cpath d='M60 62h72M60 86h50' stroke='%23eab308' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='128' cy='132' r='18' fill='%23eab308'/%3E%3C/svg%3E",
+            sizes: '192x192',
+            type: 'image/svg+xml'
+          }
+        ]
+      };
+      try {
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        document.getElementById('pwa-manifest')?.setAttribute('href', manifestUrl);
+      } catch (e) {
+        console.warn('Manifest生成スキップ:', e);
+      }
+    }
+
+    function updateTmdbKeyStatus() {
+      const key = getTmdbApiKey();
+      const statusEl = document.getElementById('tmdb-key-status');
+      const inputEl = document.getElementById('tmdb-api-key-input');
+      if (statusEl) {
+        statusEl.textContent = key ? '設定済み（TMDB併用）' : '未設定（内蔵DB使用）';
+        statusEl.className = key ? 'text-[10px] text-emerald-400 font-semibold' : 'text-[10px] text-zinc-500';
+      }
+      if (inputEl && key && !inputEl.value) {
+        inputEl.value = key;
+      }
+    }
+
+    /**
+     * 内蔵DB + TMDB API 検索（リアルタイム予測変換＆自動取得用）
+     */
+    async function searchMovieCandidates(query) {
+      const q = (query || '').trim();
+      if (!q) return { items: [], source: '内蔵DB' };
+
+      const localHits = BUILTIN_MOVIE_DB
+        .filter(entry => matchesQuery(entry, q))
+        .map(entry => ({
+          source: '内蔵DB',
+          title: entry.title,
+          hiragana: entry.hiragana,
+          katakana: entry.katakana,
+          originalEn: entry.originalEn,
+          originalJa: entry.originalJa,
+          releaseDate: entry.releaseDate,
+          year: entry.year,
+          posterUrl: entry.posterUrl,
+          paletteIndex: entry.paletteIndex
+        }));
+
+      const apiKey = getTmdbApiKey();
+      if (!apiKey) {
+        return { items: localHits.slice(0, 8), source: '内蔵DB' };
+      }
+
+      try {
+        const url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey)}&language=ja-JP&query=${encodeURIComponent(q)}&include_adult=false`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('TMDB API error');
+        const data = await res.json();
+        const tmdbItems = (data.results || []).slice(0, 6).map(m => {
+          const title = m.title || m.original_title || '';
+          const originalEn = m.original_title || '';
+          const releaseDate = m.release_date || '';
+          const year = releaseDate ? Number(releaseDate.slice(0, 4)) : null;
+          const posterUrl = m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : null;
+          const katakana = hiraToKata(estimateHiraganaFromText(title, originalEn)) || title;
+          return {
+            source: 'TMDB',
+            title,
+            hiragana: estimateHiraganaFromText(title, originalEn),
+            katakana,
+            originalEn,
+            originalJa: katakana,
+            releaseDate,
+            year,
+            posterUrl,
+            paletteIndex: title.length % POSTER_PALETTES.length
+          };
+        });
+
+        // タイトル重複を除外して結合（TMDB優先）
+        const seen = new Set();
+        const merged = [];
+        for (const item of [...tmdbItems, ...localHits]) {
+          const key = normalizeText(item.title);
+          if (!key || seen.has(key)) continue;
+          seen.add(key);
+          merged.push(item);
+        }
+        return { items: merged.slice(0, 8), source: 'TMDB + 内蔵DB' };
+      } catch (err) {
+        return { items: localHits.slice(0, 8), source: '内蔵DB（TMDB通信失敗）' };
+      }
+    }
+
+    function renderAutofillDropdown(items, sourceLabel) {
+      const dropdown = document.getElementById('autofill-dropdown');
+      const list = document.getElementById('autofill-list');
+      const labelEl = document.getElementById('autofill-source-label');
+      labelEl.textContent = sourceLabel || '';
+
+      if (!items || items.length === 0) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      list.innerHTML = items.map((item, idx) => `
+        <li>
+          <button type="button" data-candidate-idx="${idx}" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-theater-surface text-left transition-colors">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(item.title)}</p>
+              <p class="text-[10px] text-zinc-400 truncate mt-0.5">
+                ${escapeHtml(item.originalEn || '')}${item.releaseDate ? ` ・ ${escapeHtml(item.releaseDate)}` : item.year ? ` ・ ${item.year}年` : ''}
+              </p>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded bg-theater-bg border border-theater-border text-[9px] font-semibold text-theater-gold">
+              ${escapeHtml(item.source)}
+            </span>
+          </button>
+        </li>
+      `).join('');
+
+      dropdown.classList.remove('hidden');
+      list.querySelectorAll('[data-candidate-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const candidate = items[Number(btn.dataset.candidateIdx)];
+          if (candidate) applyAutofillCandidate(candidate);
+        });
+      });
+    }
+
+    function checkDuplicateOwnership(title, originalEn, excludeId = '') {
+      const normTitle = normalizeText(title);
+      const normOrig = normalizeText(originalEn);
+      if (!normTitle && !normOrig) return null;
+
+      return movies.find(m => {
+        if (excludeId && m.id === excludeId) return false;
+        const sameTitle = normTitle && normalizeText(m.title) === normTitle;
+        const sameOrig = normOrig && m.originalEn && normalizeText(m.originalEn) === normOrig;
+        return sameTitle || sameOrig;
+      }) || null;
+    }
+
+    function refreshDuplicateWarning() {
+      const existingId = document.getElementById('form-movie-id').value;
+      const title = document.getElementById('form-title').value.trim();
+      const originalEn = document.getElementById('form-original-en').value.trim();
+      const box = document.getElementById('duplicate-warning');
+      const textEl = document.getElementById('duplicate-warning-text');
+
+      const match = checkDuplicateOwnership(title, originalEn, existingId);
+      if (!match) {
+        duplicateMatchMovieId = null;
+        box.classList.add('hidden');
+        return;
+      }
+
+      duplicateMatchMovieId = match.id;
+      const edLabels = (match.editions || []).map(ed => EDITION_META[ed]?.label || ed).join('・');
+      textEl.textContent = `「${match.title}」（所持：${edLabels || '登録済'}）。別エディション（豪華版・再販版など）を追加登録することもできます。`;
+      box.classList.remove('hidden');
+    }
+
+    function applyAutofillCandidate(candidate) {
+      document.getElementById('form-title').value = candidate.title || '';
+      document.getElementById('form-hiragana').value = candidate.hiragana || '';
+      document.getElementById('form-katakana').value = candidate.katakana || '';
+      document.getElementById('form-original-en').value = candidate.originalEn || '';
+      document.getElementById('form-original-ja').value = candidate.originalJa || '';
+      document.getElementById('form-release-date').value = candidate.releaseDate || '';
+      document.getElementById('form-year').value = candidate.year || (candidate.releaseDate ? Number(candidate.releaseDate.slice(0, 4)) : '');
+
+      // 自前パンフレット写真（custom_upload）が未設定の場合のみポスター画像を自動反映
+      if (formImageSource !== 'custom_upload' && candidate.posterUrl) {
+        formAutoPosterUrl = candidate.posterUrl;
+        formImageSource = 'poster_auto';
+      }
+
+      document.getElementById('autofill-dropdown').classList.add('hidden');
+      const banner = document.getElementById('autofill-banner');
+      const bannerText = document.getElementById('autofill-banner-text');
+      bannerText.textContent = `「${candidate.title}」を自動入力しました（${candidate.source}）。間違いがあれば下の項目を直接修正して保存してください。`;
+      banner.classList.remove('hidden');
+
+      updateFormImagePreview();
+      refreshDuplicateWarning();
+      showToast('邦題から情報を自動入力しました');
+    }
+
+    /**
+     * localStorageから所持パンフレットデータを読み込み
+     * 旧形式や将来のバージョン追加時でもデータを消さずに補完する
+     */
+    function loadMovies() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.movies) ? parsed.movies : null);
+          if (list) {
+            movies = list.map((m, idx) => ({
+              id: m.id || 'm_migrated_' + idx + '_' + Date.now(),
+              title: m.title || '',
+              hiragana: m.hiragana || '',
+              katakana: m.katakana || '',
+              originalEn: m.originalEn || '',
+              originalJa: m.originalJa || '',
+              releaseDate: m.releaseDate || '',
+              year: m.year || null,
+              editions: Array.isArray(m.editions) && m.editions.length > 0 ? m.editions : ['standard'],
+              memo: m.memo || '',
+              image: m.image || null,
+              posterUrl: m.posterUrl || null,
+              paletteIndex: typeof m.paletteIndex === 'number' ? m.paletteIndex : ((m.title || '').length % POSTER_PALETTES.length),
+              addedAt: m.addedAt || Math.floor(Date.now() / 1000)
+            }));
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage読み込みエラー:', e);
+      }
+      movies = JSON.parse(JSON.stringify(INITIAL_MOVIES));
+      saveMovies();
+    }
+
+    function saveMovies() {
+      try {
+        const payload = {
+          version: DATA_VERSION,
+          updatedAt: new Date().toISOString(),
+          movies
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        showToast('保存容量の上限に達しました。画像サイズを小さくしてください。');
+      }
+    }
+
+    /**
+     * 文字列正規化（ひらがな・カタカナ・記号ゆれを吸収）
+     */
+    function normalizeText(str) {
+      if (!str) return '';
+      return str
+        .toLowerCase()
+        .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+        .replace(/[\s・：:／/\-_'’!！?？.,]/g, '');
+    }
+
+    function matchesQuery(item, rawQuery) {
+      const q = normalizeText(rawQuery);
+      if (!q) return true;
+      const fields = [item.title, item.hiragana, item.katakana, item.originalEn, item.originalJa];
+      return fields.some(f => normalizeText(f).includes(q));
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * 画像未登録時のポスター風フォールバックSVG
+     */
+    function createPosterSVG(movie) {
+      const palette = POSTER_PALETTES[(movie.paletteIndex ?? 0) % POSTER_PALETTES.length];
+      const [c1, c2, accent] = palette;
+      const safeTitle = escapeHtml(movie.title || 'NO TITLE');
+      const safeEn = escapeHtml((movie.originalEn || '').toUpperCase());
+      const safeYear = escapeHtml(String(movie.year || ''));
+
+      let fontSize = 18;
+      if (safeTitle.length > 9) fontSize = 15;
+      if (safeTitle.length > 14) fontSize = 12;
+
+      return `
+        <svg viewBox="0 0 200 300" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-${escapeHtml(movie.id || 'tmp')}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="65%" stop-color="${c2}" />
+              <stop offset="100%" stop-color="#090b10" />
+            </linearGradient>
+          </defs>
+          <rect width="200" height="300" fill="url(#g-${escapeHtml(movie.id || 'tmp')})" />
+          <circle cx="160" cy="70" r="68" fill="${accent}" opacity="0.12" />
+          <line x1="20" y1="26" x2="180" y2="26" stroke="${accent}" stroke-width="1" opacity="0.5" />
+          <line x1="20" y1="274" x2="180" y2="274" stroke="${accent}" stroke-width="1" opacity="0.5" />
+          <text x="20" y="46" fill="${accent}" font-family="Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="2" opacity="0.9">${safeYear}</text>
+          <foreignObject x="18" y="90" width="164" height="125">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="color:#ffffff;font-family:'Inter','Noto Sans JP',sans-serif;font-weight:800;font-size:${fontSize}px;line-height:1.3;word-break:break-word;text-shadow:0 2px 10px rgba(0,0,0,0.6);">
+              ${safeTitle}
+            </div>
+          </foreignObject>
+          <foreignObject x="18" y="218" width="164" height="46">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="color:${accent};font-family:'Inter',sans-serif;font-weight:600;font-size:9px;letter-spacing:1.2px;opacity:0.85;line-height:1.3;">
+              ${safeEn}
+            </div>
+          </foreignObject>
+        </svg>
+      `;
+    }
+
+    function renderPosterHTML(movie) {
+      const imgSrc = movie.image || movie.posterUrl;
+      if (imgSrc) {
+        const safeSrc = escapeHtml(imgSrc);
+        return `<img src="${safeSrc}" alt="${escapeHtml(movie.title)}" class="w-full h-full object-cover" loading="lazy" onerror="this.parentElement.innerHTML = createPosterSVGFromFallback('${escapeHtml(movie.id)}')" />`;
+      }
+      return createPosterSVG(movie);
+    }
+
+    function createPosterSVGFromFallback(id) {
+      const movie = movies.find(m => m.id === id) || { id, title: 'PAMPH', originalEn: '', year: '', paletteIndex: 0 };
+      return createPosterSVG(movie);
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    /**
+     * 3列ポスターグリッド描画
+     */
+    function renderGrid() {
+      const grid = document.getElementById('movie-grid');
+      const empty = document.getElementById('empty-state');
+      const totalOwnedEl = document.getElementById('total-owned-count');
+      const filterStatus = document.getElementById('filter-status');
+      const filterStatusText = document.getElementById('filter-status-text');
+
+      // 総所持冊数（エディション合計）
+      const totalPamphlets = movies.reduce((sum, m) => sum + (m.editions?.length || 1), 0);
+      totalOwnedEl.textContent = totalPamphlets;
+
+      let filtered = movies.filter(m => {
+        if (!matchesQuery(m, currentSearchQuery)) return false;
+        if (currentFilter === 'all') return true;
+        return (m.editions || []).includes(currentFilter);
+      });
+
+      filtered.sort((a, b) => {
+        if (currentSort === 'addedDesc') return (b.addedAt || 0) - (a.addedAt || 0);
+        if (currentSort === 'yearDesc') return (b.year || 0) - (a.year || 0);
+        if (currentSort === 'titleAsc') return (a.title || '').localeCompare(b.title || '', 'ja');
+        return 0;
+      });
+
+      if (currentFilter !== 'all' || currentSearchQuery.trim() !== '') {
+        filterStatus.classList.remove('hidden');
+        const labelMap = {
+          all: 'すべて',
+          standard: '通常版',
+          deluxe: '豪華版',
+          special: '特別・初回版',
+          resale: '再販版'
+        };
+        filterStatusText.textContent = `表示中：${filtered.length}作品（${labelMap[currentFilter]}${currentSearchQuery ? ` / "${currentSearchQuery}"` : ''}）`;
+      } else {
+        filterStatus.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(movie => {
+        const badges = (movie.editions || []).map(ed => {
+          const meta = EDITION_META[ed];
+          if (!meta) return '';
+          return `<span class="px-1.5 py-0.5 rounded text-[9px] leading-none backdrop-blur-sm ${meta.badgeClass}">${meta.short}</span>`;
+        }).join('');
+
+        return `
+          <button
+            type="button"
+            data-id="${escapeHtml(movie.id)}"
+            class="poster-card group text-left flex flex-col focus:outline-none transition-transform duration-150"
+          >
+            <div class="relative w-full poster-aspect rounded-xl overflow-hidden bg-theater-surface border border-theater-border/90 group-hover:border-theater-gold/80 shadow-lg transition-colors">
+              ${renderPosterHTML(movie)}
+              <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/90 via-black/40 to-transparent pointer-events-none"></div>
+              <div class="absolute top-1.5 left-1.5 right-1.5 flex flex-wrap gap-1 pointer-events-none">
+                ${badges}
+              </div>
+              ${movie.year ? `<span class="absolute bottom-1.5 right-2 text-[9px] font-semibold text-zinc-300/90 tabular-nums pointer-events-none">${escapeHtml(String(movie.year))}</span>` : ''}
+            </div>
+            <p class="mt-1.5 px-0.5 text-[11px] font-semibold text-zinc-200 leading-tight line-clamp-2 group-hover:text-theater-gold transition-colors">
+              ${escapeHtml(movie.title)}
+            </p>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.poster-card').forEach(btn => {
+        btn.addEventListener('click', () => openDetailModal(btn.dataset.id));
+      });
+    }
+
+    /**
+     * リアルタイム予測変換ドロップダウン描画
+     */
+    function renderSuggestDropdown(query) {
+      const dropdown = document.getElementById('suggest-dropdown');
+      const list = document.getElementById('suggest-list');
+      const countEl = document.getElementById('suggest-count');
+
+      if (!query.trim()) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const hits = movies.filter(m => matchesQuery(m, query));
+      countEl.textContent = `${hits.length}件ヒット`;
+
+      if (hits.length === 0) {
+        list.innerHTML = `
+          <li class="px-4 py-4 text-center">
+            <p class="text-xs text-zinc-400 mb-2.5">「${escapeHtml(query)}」は所持リストに見つかりませんでした</p>
+            <button type="button" id="suggest-create-new" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-theater-gold text-zinc-950 text-xs font-bold shadow-md active:scale-95 transition-transform">
+              ＋ このタイトルを新規登録
+            </button>
+          </li>
+        `;
+        dropdown.classList.remove('hidden');
+        document.getElementById('suggest-create-new')?.addEventListener('click', () => {
+          dropdown.classList.add('hidden');
+          openFormModal(null, { title: query });
+        });
+        return;
+      }
+
+      list.innerHTML = hits.map(m => {
+        const edLabels = (m.editions || []).map(ed => {
+          const meta = EDITION_META[ed];
+          if (!meta) return '';
+          return `<span class="px-1.5 py-0.5 rounded text-[9px] leading-none ${meta.badgeClass}">${meta.short}</span>`;
+        }).join('');
+
+        return `
+          <li>
+            <button type="button" data-hit-id="${escapeHtml(m.id)}" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-theater-surface text-left transition-colors">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">${escapeHtml(m.title)}</p>
+                <p class="text-[10px] text-zinc-400 truncate mt-0.5">${escapeHtml(m.originalEn || m.katakana || '')} ${m.year ? `(${m.year})` : ''}</p>
+              </div>
+              <div class="shrink-0 flex flex-col items-end gap-1">
+                <span class="px-2 py-0.5 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-[10px] font-bold text-theater-gold">所持済</span>
+                <div class="flex flex-wrap justify-end gap-1">${edLabels}</div>
+              </div>
+            </button>
+          </li>
+        `;
+      }).join('');
+
+      dropdown.classList.remove('hidden');
+
+      list.querySelectorAll('[data-hit-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          dropdown.classList.add('hidden');
+          openDetailModal(btn.dataset.hitId);
+        });
+      });
+    }
+
+    /**
+     * 詳細モーダル
+     */
+    function openDetailModal(id) {
+      const movie = movies.find(m => m.id === id);
+      if (!movie) return;
+
+      const modal = document.getElementById('detail-modal');
+      const content = document.getElementById('detail-content');
+
+      const editionToggleButtons = Object.entries(EDITION_META).map(([key, meta]) => {
+        const active = (movie.editions || []).includes(key);
+        return `
+          <button
+            type="button"
+            data-toggle-edition="${key}"
+            class="px-3 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center justify-between ${
+              active
+                ? 'bg-theater-gold/15 border-theater-gold text-yellow-300'
+                : 'bg-theater-bg border-theater-border text-zinc-500 hover:border-zinc-500'
+            }"
+          >
+            <span>${meta.label}</span>
+            <span class="text-[10px]">${active ? '✓ 所持' : '未所持'}</span>
+          </button>
+        `;
+      }).join('');
+
+      const readings = [movie.hiragana, movie.katakana, movie.originalJa].filter(Boolean).join(' / ');
+
+      content.innerHTML = `
+        <div class="flex gap-4">
+          <div class="w-28 poster-aspect rounded-xl overflow-hidden border border-theater-border bg-theater-bg shrink-0 shadow-xl">
+            ${renderPosterHTML(movie)}
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+            <div>
+              <h3 class="text-lg font-bold text-white leading-snug">${escapeHtml(movie.title)}</h3>
+              ${movie.originalEn ? `<p class="text-xs text-theater-gold/90 font-medium mt-1">${escapeHtml(movie.originalEn)}</p>` : ''}
+              ${movie.releaseDate ? `<p class="text-[11px] text-zinc-400 mt-1.5">公開日：${escapeHtml(movie.releaseDate)}</p>` : movie.year ? `<p class="text-[11px] text-zinc-400 mt-1.5">公開：${escapeHtml(String(movie.year))}年</p>` : ''}
+              ${!movie.image && movie.posterUrl ? `<p class="text-[10px] text-amber-300/90 mt-1">※ ポスター自動取得画像（実物パンフ写真に差し替え可能）</p>` : ''}
+              ${readings ? `<p class="text-[10px] text-zinc-500 mt-1 leading-relaxed break-words">読み：${escapeHtml(readings)}</p>` : ''}
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-theater-border/60">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-300 hover:text-theater-gold transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                表紙画像を差し替え
+                <input type="file" id="detail-image-input" accept="image/*" class="hidden">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- エディションのワンタップ切替 -->
+        <div>
+          <h4 class="text-xs font-bold text-zinc-300 mb-2">所持エディション（タップで切替）</h4>
+          <div class="grid grid-cols-2 gap-2">
+            ${editionToggleButtons}
+          </div>
+        </div>
+
+        <!-- メモ -->
+        <div class="bg-theater-bg border border-theater-border rounded-xl p-3.5">
+          <h4 class="text-[11px] font-semibold text-zinc-400 mb-1">メモ</h4>
+          <p class="text-xs text-zinc-200 leading-relaxed whitespace-pre-wrap">${movie.memo ? escapeHtml(movie.memo) : '<span class="text-zinc-600">メモはまだありません</span>'}</p>
+        </div>
+
+        <!-- 編集・削除 -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="detail-edit-btn" class="py-2.5 rounded-xl bg-theater-elevated border border-theater-border hover:border-theater-gold text-xs font-bold text-white transition-colors">
+            詳細を編集
+          </button>
+          <button type="button" id="detail-delete-btn" class="py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-xs font-bold text-red-400 transition-colors">
+            削除する
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+
+      content.querySelectorAll('[data-toggle-edition]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ed = btn.dataset.toggleEdition;
+          const idx = movies.findIndex(m => m.id === movie.id);
+          if (idx === -1) return;
+
+          const current = new Set(movies[idx].editions || []);
+          if (current.has(ed)) {
+            if (current.size === 1) {
+              showToast('最低1つのエディションを選択してください');
+              return;
+            }
+            current.delete(ed);
+          } else {
+            current.add(ed);
+          }
+          movies[idx].editions = Array.from(current);
+          saveMovies();
+          renderGrid();
+          openDetailModal(movie.id);
+          showToast('エディションを更新しました');
+        });
+      });
+
+      document.getElementById('detail-image-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const idx = movies.findIndex(m => m.id === movie.id);
+          if (idx !== -1) {
+            movies[idx].image = reader.result;
+            saveMovies();
+            renderGrid();
+            openDetailModal(movie.id);
+            showToast('表紙画像を更新しました');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('detail-edit-btn')?.addEventListener('click', () => {
+        closeDetailModal();
+        openFormModal(movie);
+      });
+
+      document.getElementById('detail-delete-btn')?.addEventListener('click', () => {
+        openConfirmModal(
+          '本当に削除しますか？',
+          `「${movie.title}」をコレクションから削除します。`,
+          () => {
+            movies = movies.filter(m => m.id !== movie.id);
+            saveMovies();
+            closeDetailModal();
+            renderGrid();
+            showToast('削除しました');
+          }
+        );
+      });
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    /**
+     * 新規登録 / 編集モーダル
+     */
+    function updateFormImagePreview() {
+      const preview = document.getElementById('form-image-preview');
+      const clearBtn = document.getElementById('form-image-clear');
+      const title = document.getElementById('form-title').value || 'NEW MOVIE';
+      const originalEn = document.getElementById('form-original-en').value || '';
+      const year = document.getElementById('form-year').value || '';
+
+      if (formCurrentImageData) {
+        preview.innerHTML = `<img src="${formCurrentImageData}" class="w-full h-full object-cover" alt="パンフ写真プレビュー" />`;
+        clearBtn.classList.remove('hidden');
+      } else if (formAutoPosterUrl) {
+        const safeUrl = escapeHtml(formAutoPosterUrl);
+        preview.innerHTML = `
+          <div class="relative w-full h-full">
+            <img src="${safeUrl}" class="w-full h-full object-cover" alt="ポスター自動取得プレビュー" />
+            <span class="absolute bottom-1 inset-x-1 px-1 py-0.5 rounded bg-black/80 text-[8px] font-bold text-theater-gold text-center">ポスター仮</span>
+          </div>
+        `;
+        clearBtn.classList.remove('hidden');
+      } else {
+        preview.innerHTML = createPosterSVG({
+          id: 'preview',
+          title,
+          originalEn,
+          year,
+          paletteIndex: title.length % POSTER_PALETTES.length
+        });
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function openFormModal(movie = null, prefill = null) {
+      const modal = document.getElementById('form-modal');
+      const titleEl = document.getElementById('form-modal-title');
+      const form = document.getElementById('movie-form');
+
+      form.reset();
+      document.getElementById('autofill-banner').classList.add('hidden');
+      document.getElementById('autofill-dropdown').classList.add('hidden');
+      document.getElementById('tmdb-settings-panel').classList.add('hidden');
+      updateTmdbKeyStatus();
+
+      if (movie) {
+        titleEl.textContent = 'パンフレットを編集';
+        document.getElementById('form-movie-id').value = movie.id;
+        document.getElementById('form-title').value = movie.title || '';
+        document.getElementById('form-hiragana').value = movie.hiragana || '';
+        document.getElementById('form-katakana').value = movie.katakana || '';
+        document.getElementById('form-original-en').value = movie.originalEn || '';
+        document.getElementById('form-original-ja').value = movie.originalJa || '';
+        document.getElementById('form-release-date').value = movie.releaseDate || '';
+        document.getElementById('form-year').value = movie.year || '';
+        document.getElementById('form-memo').value = movie.memo || '';
+        formCurrentImageData = movie.image || null;
+        formAutoPosterUrl = movie.posterUrl || null;
+        formImageSource = movie.image ? 'custom_upload' : (movie.posterUrl ? 'poster_auto' : 'none');
+
+        document.querySelectorAll('#form-editions input[type="checkbox"]').forEach(cb => {
+          cb.checked = (movie.editions || []).includes(cb.value);
+        });
+      } else {
+        titleEl.textContent = 'パンフレットを登録';
+        document.getElementById('form-movie-id').value = '';
+        formCurrentImageData = null;
+        formAutoPosterUrl = null;
+        formImageSource = 'none';
+
+        if (prefill?.title) {
+          document.getElementById('form-title').value = prefill.title;
+        }
+        document.querySelector('#form-editions input[value="standard"]').checked = true;
+      }
+
+      updateFormImagePreview();
+      refreshDuplicateWarning();
+      modal.classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+      document.getElementById('form-modal').classList.add('hidden');
+    }
+
+    /**
+     * 確認モーダル
+     */
+    function openConfirmModal(title, text, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = text;
+      confirmCallback = onOk;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      confirmCallback = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function switchFilterTab(filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        const isActive = t.dataset.filter === filterKey;
+        t.className = isActive
+          ? 'filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-theater-gold text-zinc-950'
+          : 'filter-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-theater-surface text-zinc-300 border border-theater-border hover:border-zinc-500';
+      });
+      renderGrid();
+    }
+
+    /**
+     * イベント初期化
+     */
+    function initEvents() {
+      const searchInput = document.getElementById('search-input');
+      const searchClear = document.getElementById('search-clear');
+      const dropdown = document.getElementById('suggest-dropdown');
+      const formTitleInput = document.getElementById('form-title');
+      const formOrigEnInput = document.getElementById('form-original-en');
+      const formReleaseInput = document.getElementById('form-release-date');
+      let autofillTimer = null;
+
+      formTitleInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (formImageSource !== 'custom_upload') updateFormImagePreview();
+        refreshDuplicateWarning();
+
+        clearTimeout(autofillTimer);
+        if (!val.trim()) {
+          document.getElementById('autofill-dropdown').classList.add('hidden');
+          return;
+        }
+        autofillTimer = setTimeout(async () => {
+          const result = await searchMovieCandidates(val);
+          renderAutofillDropdown(result.items, result.source);
+        }, 180);
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        currentSearchQuery = e.target.value;
+        searchClear.classList.toggle('hidden', !currentSearchQuery);
+        renderSuggestDropdown(currentSearchQuery);
+        renderGrid();
+      });
+
+      searchClear.addEventListener('click', () => {
+        currentSearchQuery = '';
+        searchInput.value = '';
+        searchClear.classList.add('hidden');
+        dropdown.classList.add('hidden');
+        renderGrid();
+      });
+
+      document.addEventListener('click', (e) => {
+        const container = document.getElementById('search-container');
+        if (container && !container.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+
+      // ヘッダー＆空状態の登録ボタン
+      document.getElementById('header-add-btn').addEventListener('click', () => openFormModal());
+      document.getElementById('empty-add-btn').addEventListener('click', () => openFormModal());
+
+      // 絞り込みチップ・並び替え・リセット
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchFilterTab(tab.dataset.filter));
+      });
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        renderGrid();
+      });
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        currentSearchQuery = '';
+        searchInput.value = '';
+        searchClear.classList.add('hidden');
+        dropdown.classList.add('hidden');
+        switchFilterTab('all');
+      });
+
+      // モーダル閉じる系
+      document.getElementById('form-modal-close').addEventListener('click', closeFormModal);
+      document.getElementById('form-modal-backdrop').addEventListener('click', closeFormModal);
+      document.getElementById('detail-modal-close').addEventListener('click', closeDetailModal);
+      document.getElementById('detail-modal-backdrop').addEventListener('click', closeDetailModal);
+      document.getElementById('confirm-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirm-backdrop').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirm-ok').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      // JSONバックアップ（書き出し）
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const payload = {
+          app: 'PAMPH COLLECTION',
+          version: DATA_VERSION,
+          exportedAt: new Date().toISOString(),
+          movies
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `pamph-collection-backup-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('バックアップJSONを保存しました');
+      });
+
+      // JSON復元（読み込み・既存データとマージして消さない）
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.movies) ? parsed.movies : null);
+            if (!incoming) throw new Error('Invalid format');
+
+            const existingIds = new Set(movies.map(m => m.id));
+            let addedCount = 0;
+            incoming.forEach(item => {
+              if (!item || !item.title) return;
+              if (item.id && existingIds.has(item.id)) return;
+              movies.push({
+                ...item,
+                id: item.id || 'm_imp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                editions: Array.isArray(item.editions) && item.editions.length > 0 ? item.editions : ['standard'],
+                addedAt: item.addedAt || Math.floor(Date.now() / 1000)
+              });
+              addedCount++;
+            });
+            saveMovies();
+            renderGrid();
+            showToast(`${addedCount}件のデータを復元・追加しました`);
+          } catch (err) {
+            showToast('バックアップファイルの読み込みに失敗しました');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('autofill-search-btn').addEventListener('click', async () => {
+        const q = formTitleInput.value.trim();
+        if (!q) {
+          showToast('先に邦題を入力してください');
+          formTitleInput.focus();
+          return;
+        }
+        const result = await searchMovieCandidates(q);
+        if (result.items.length > 0) {
+          applyAutofillCandidate(result.items[0]);
+        } else {
+          showToast('候補が見つかりませんでした。手動で入力してください');
+        }
+      });
+
+      document.getElementById('tmdb-settings-toggle').addEventListener('click', () => {
+        document.getElementById('tmdb-settings-panel').classList.toggle('hidden');
+        updateTmdbKeyStatus();
+      });
+
+      document.getElementById('tmdb-api-key-save').addEventListener('click', () => {
+        const val = document.getElementById('tmdb-api-key-input').value.trim();
+        try {
+          if (val) localStorage.setItem(TMDB_KEY_STORAGE, val);
+          else localStorage.removeItem(TMDB_KEY_STORAGE);
+        } catch (e) {}
+        updateTmdbKeyStatus();
+        showToast(val ? 'TMDB APIキーを保存しました' : 'TMDB APIキーを削除しました');
+      });
+
+      document.getElementById('tmdb-api-key-clear').addEventListener('click', () => {
+        document.getElementById('tmdb-api-key-input').value = '';
+        try { localStorage.removeItem(TMDB_KEY_STORAGE); } catch (e) {}
+        updateTmdbKeyStatus();
+        showToast('TMDB APIキーを削除しました');
+      });
+
+      document.getElementById('duplicate-open-detail').addEventListener('click', () => {
+        if (!duplicateMatchMovieId) return;
+        closeFormModal();
+        openDetailModal(duplicateMatchMovieId);
+      });
+
+      document.addEventListener('click', (e) => {
+        const afContainer = document.getElementById('autofill-container');
+        if (afContainer && !afContainer.contains(e.target)) {
+          document.getElementById('autofill-dropdown').classList.add('hidden');
+        }
+      });
+
+      formReleaseInput.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val && !document.getElementById('form-year').value) {
+          document.getElementById('form-year').value = val.slice(0, 4);
+        }
+      });
+
+      [formOrigEnInput, document.getElementById('form-year')].forEach(el => {
+        el.addEventListener('input', () => {
+          if (formImageSource !== 'custom_upload') updateFormImagePreview();
+          refreshDuplicateWarning();
+        });
+      });
+
+      document.getElementById('form-image-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          formCurrentImageData = reader.result;
+          formImageSource = 'custom_upload';
+          updateFormImagePreview();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('form-image-clear').addEventListener('click', () => {
+        formCurrentImageData = null;
+        formAutoPosterUrl = null;
+        formImageSource = 'none';
+        document.getElementById('form-image-input').value = '';
+        updateFormImagePreview();
+      });
+
+      // フォーム送信
+      document.getElementById('movie-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const checkedEditions = Array.from(document.querySelectorAll('#form-editions input:checked')).map(cb => cb.value);
+
+        if (checkedEditions.length === 0) {
+          showToast('エディションを1つ以上選択してください');
+          return;
+        }
+
+        const existingId = document.getElementById('form-movie-id').value;
+        const title = document.getElementById('form-title').value.trim();
+        const releaseDate = document.getElementById('form-release-date').value.trim();
+        const yearInput = Number(document.getElementById('form-year').value);
+        const year = yearInput || (releaseDate ? Number(releaseDate.slice(0, 4)) : null);
+
+        const movieData = {
+          id: existingId || 'm_' + Date.now(),
+          title,
+          hiragana: document.getElementById('form-hiragana').value.trim(),
+          katakana: document.getElementById('form-katakana').value.trim(),
+          originalEn: document.getElementById('form-original-en').value.trim(),
+          originalJa: document.getElementById('form-original-ja').value.trim(),
+          releaseDate,
+          year,
+          editions: checkedEditions,
+          memo: document.getElementById('form-memo').value.trim(),
+          image: formCurrentImageData,
+          posterUrl: formCurrentImageData ? null : formAutoPosterUrl,
+          paletteIndex: title.length % POSTER_PALETTES.length,
+          addedAt: existingId
+            ? (movies.find(m => m.id === existingId)?.addedAt || Math.floor(Date.now() / 1000))
+            : Math.floor(Date.now() / 1000)
+        };
+
+        if (existingId) {
+          const idx = movies.findIndex(m => m.id === existingId);
+          if (idx !== -1) movies[idx] = movieData;
+          showToast('パンフレット情報を更新しました');
+        } else {
+          movies.unshift(movieData);
+          showToast('パンフレットを登録しました');
+        }
+
+        saveMovies();
+        closeFormModal();
+        renderGrid();
+      });
+    }
+
+    // 起動
+    initPwaManifest();
+    loadMovies();
+    initEvents();
+    renderGrid();
+  </script>
+</body>
+</html>
