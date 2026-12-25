@@ -450,110 +450,40 @@
     const STORAGE_KEY = 'pamph_collection_owned_v3';
     const DATA_VERSION = 1;
     const TMDB_KEY_STORAGE = 'pamph_tmdb_api_key_v1';
+    const IDB_NAME = 'PamphCollectionDB';
+    const IDB_STORE = 'movies_store';
+    const IDB_RECORD_KEY = 'collection_v1';
 
     const EDITION_META = {
-      standard: {
-        label: '通常版',
-        short: '通常',
-        badgeClass: 'bg-zinc-900/85 border border-zinc-500/60 text-zinc-200'
-      },
-      deluxe: {
-        label: '豪華版',
-        short: '豪華',
-        badgeClass: 'bg-yellow-500/20 border border-yellow-400/70 text-yellow-200 font-bold'
-      },
-      special: {
-        label: '特別・初回版',
-        short: '特別',
-        badgeClass: 'bg-violet-500/20 border border-violet-400/70 text-violet-200 font-bold'
-      },
-      resale: {
-        label: '再販版',
-        short: '再販',
-        badgeClass: 'bg-emerald-500/20 border border-emerald-400/70 text-emerald-200 font-bold'
-      }
+      standard: { label: '通常版', short: '通', badgeClass: 'bg-zinc-900/85 text-zinc-200 border border-zinc-500/50' },
+      deluxe: { label: '豪華版', short: '豪', badgeClass: 'bg-yellow-500/90 text-zinc-950 font-bold border border-yellow-300/80' },
+      special: { label: '特別・初回版', short: '特', badgeClass: 'bg-violet-500/90 text-white font-bold border border-violet-300/70' },
+      resale: { label: '再販版', short: '再', badgeClass: 'bg-emerald-500/90 text-zinc-950 font-bold border border-emerald-300/70' }
     };
 
     const POSTER_PALETTES = [
-      ['#1e293b', '#0f172a', '#eab308'],
-      ['#3b0764', '#1e1b4b', '#c084fc'],
-      ['#064e3b', '#022c22', '#34d399'],
-      ['#450a0a', '#1c1917', '#f87171'],
-      ['#0c4a6e', '#082f49', '#38bdf8'],
-      ['#422006', '#1c1917', '#fbbf24']
+      ['#1e293b', '#0f172a', '#facc15'],
+      ['#311b92', '#120b2e', '#c084fc'],
+      ['#7f1d1d', '#2b0909', '#fca5a5'],
+      ['#064e3b', '#022c22', '#6ee7b7'],
+      ['#7c2d12', '#2c0f06', '#fdba74'],
+      ['#1e3a8a', '#0c1940', '#93c5fd'],
+      ['#3f3f46', '#18181b', '#eab308'],
+      ['#4a044e', '#1e0120', '#f0abfc']
     ];
 
     const BUILTIN_MOVIE_DB = [
-      { title: 'オデッセイ', hiragana: 'おでっせい', katakana: 'オデッセイ', originalEn: 'The Martian', originalJa: 'ザ・マーシャン', releaseDate: '2016-02-05', year: 2016, paletteIndex: 5, posterUrl: null },
-      { title: 'インターステラー', hiragana: 'いんたーすてらー', katakana: 'インターステラー', originalEn: 'Interstellar', originalJa: 'インターステラー', releaseDate: '2014-11-22', year: 2014, paletteIndex: 0, posterUrl: null },
-      { title: 'オッペンハイマー', hiragana: 'おっぺんはいまー', katakana: 'オッペンハイマー', originalEn: 'Oppenheimer', originalJa: 'オッペンハイマー', releaseDate: '2024-03-29', year: 2024, paletteIndex: 3, posterUrl: null },
-      { title: 'デューン 砂の惑星 PART2', hiragana: 'でゅーん すなのわくせい ぱーと2', katakana: 'デューン スナノワクセイ パート2', originalEn: 'Dune: Part Two', originalJa: 'デューン パート2', releaseDate: '2024-03-15', year: 2024, paletteIndex: 5, posterUrl: null },
-      { title: 'ダークナイト', hiragana: 'だーくないと', katakana: 'ダークナイト', originalEn: 'The Dark Knight', originalJa: 'ザ・ダークナイト', releaseDate: '2008-08-09', year: 2008, paletteIndex: 0, posterUrl: null },
-      { title: 'インセプション', hiragana: 'いんせぷしょん', katakana: 'インセプション', originalEn: 'Inception', originalJa: 'インセプション', releaseDate: '2010-07-23', year: 2010, paletteIndex: 4, posterUrl: null },
-      { title: 'TENET テネット', hiragana: 'てねっと', katakana: 'テネット', originalEn: 'Tenet', originalJa: 'テネット', releaseDate: '2020-09-18', year: 2020, paletteIndex: 4, posterUrl: null },
-      { title: 'ブレードランナー 2049', hiragana: 'ぶれーどらんなー', katakana: 'ブレードランナー', originalEn: 'Blade Runner 2049', originalJa: 'ブレードランナー2049', releaseDate: '2017-10-27', year: 2017, paletteIndex: 1, posterUrl: null },
-      { title: 'ラ・ラ・ランド', hiragana: 'らららんど', katakana: 'ララランド', originalEn: 'La La Land', originalJa: 'ラ・ラ・ランド', releaseDate: '2017-02-24', year: 2017, paletteIndex: 1, posterUrl: null },
-      { title: 'セッション', hiragana: 'せっしょん', katakana: 'セッション', originalEn: 'Whiplash', originalJa: 'ウィップラッシュ', releaseDate: '2015-04-17', year: 2015, paletteIndex: 3, posterUrl: null },
-      { title: 'トップガン マーヴェリック', hiragana: 'とっぷがん まーゔぇりっく', katakana: 'トップガン マーヴェリック', originalEn: 'Top Gun: Maverick', originalJa: 'トップガン マーヴェリック', releaseDate: '2022-05-27', year: 2022, paletteIndex: 0, posterUrl: null },
-      { title: 'パラサイト 半地下の家族', hiragana: 'ぱらさいと はんちかのかぞく', katakana: 'パラサイト', originalEn: 'Parasite', originalJa: 'パラサイト', releaseDate: '2020-01-10', year: 2020, paletteIndex: 2, posterUrl: null },
-      { title: 'ゴジラ-1.0', hiragana: 'ごじら まいなすわん', katakana: 'ゴジラ マイナスワン', originalEn: 'Godzilla Minus One', originalJa: 'ゴジラ マイナスワン', releaseDate: '2023-11-03', year: 2023, paletteIndex: 3, posterUrl: null },
-      { title: 'ファースト・スラムダンク', hiragana: 'ふぁーすと すらむだんく', katakana: 'スラムダンク', originalEn: 'The First Slam Dunk', originalJa: 'ザ・ファースト・スラムダンク', releaseDate: '2022-12-03', year: 2022, paletteIndex: 3, posterUrl: null },
-      { title: '君たちはどう生きるか', hiragana: 'きみたちはどういきるか', katakana: 'キミタチハドウイキルカ', originalEn: 'The Boy and the Heron', originalJa: 'ザ・ボーイ・アンド・ザ・ヘロン', releaseDate: '2023-07-14', year: 2023, paletteIndex: 2, posterUrl: null },
-      { title: 'マッドマックス 怒りのデス・ロード', hiragana: 'まっどまっくす いかりのですろーど', katakana: 'マッドマックス', originalEn: 'Mad Max: Fury Road', originalJa: 'マッドマックス フューリーロード', releaseDate: '2015-06-20', year: 2015, paletteIndex: 5, posterUrl: null }
+      { title: 'オデッセイ', hiragana: 'おでっせい', katakana: 'オデッセイ', originalEn: 'The Martian', originalJa: 'ザ・マーシャン', releaseDate: '2016-02-05', year: 2016, posterUrl: null, paletteIndex: 4 },
+      { title: 'インターステラー', hiragana: 'いんたーすてらー', katakana: 'インターステラー', originalEn: 'Interstellar', originalJa: 'インターステラー', releaseDate: '2014-11-22', year: 2014, posterUrl: null, paletteIndex: 0 },
+      { title: 'オッペンハイマー', hiragana: 'おっぺんはいまー', katakana: 'オッペンハイマー', originalEn: 'Oppenheimer', originalJa: 'オッペンハイマー', releaseDate: '2024-03-29', year: 2024, posterUrl: null, paletteIndex: 2 },
+      { title: 'デューン 砂の惑星 PART2', hiragana: 'でゅーん すなのわくせい ぱーと2', katakana: 'デューン スナノワクセイ パート2', originalEn: 'Dune: Part Two', originalJa: 'デューン パート2', releaseDate: '2024-03-15', year: 2024, posterUrl: null, paletteIndex: 4 },
+      { title: 'ゴジラ-1.0', hiragana: 'ごじらまいなすわん', katakana: 'ゴジラマイナスワン', originalEn: 'Godzilla Minus One', originalJa: 'ゴジラマイナスワン', releaseDate: '2023-11-03', year: 2023, posterUrl: null, paletteIndex: 6 },
+      { title: '君たちはどう生きるか', hiragana: 'きみたちはどういきるか', katakana: 'キミタチハドウイキルカ', originalEn: 'The Boy and the Heron', originalJa: 'ザ・ボーイ・アンド・ザ・ヘロン', releaseDate: '2023-07-14', year: 2023, posterUrl: null, paletteIndex: 3 },
+      { title: 'トップガン マーヴェリック', hiragana: 'とっぷがん まーゔぇりっく', katakana: 'トップガン マーヴェリック', originalEn: 'Top Gun: Maverick', originalJa: 'トップガン マーヴェリック', releaseDate: '2022-05-27', year: 2022, posterUrl: null, paletteIndex: 5 }
     ];
 
-    const INITIAL_MOVIES = [
-      {
-        id: 'm_init_1',
-        title: 'オデッセイ',
-        hiragana: 'おでっせい',
-        katakana: 'オデッセイ',
-        originalEn: 'The Martian',
-        originalJa: 'ザ・マーシャン',
-        releaseDate: '2016-02-05',
-        year: 2016,
-        editions: ['standard', 'deluxe'],
-        memo: 'リバイバル上映でパンフを再確認したくて登録！',
-        image: null,
-        posterUrl: null,
-        paletteIndex: 5,
-        addedAt: Math.floor(Date.now() / 1000) - 300
-      },
-      {
-        id: 'm_init_2',
-        title: 'オッペンハイマー',
-        hiragana: 'おっぺんはいまー',
-        katakana: 'オッペンハイマー',
-        originalEn: 'Oppenheimer',
-        originalJa: 'オッペンハイマー',
-        releaseDate: '2024-03-29',
-        year: 2024,
-        editions: ['deluxe'],
-        memo: 'IMAX鑑賞時に購入。装丁が最高。',
-        image: null,
-        posterUrl: null,
-        paletteIndex: 3,
-        addedAt: Math.floor(Date.now() / 1000) - 200
-      },
-      {
-        id: 'm_init_3',
-        title: 'デューン 砂の惑星 PART2',
-        hiragana: 'でゅーん すなのわくせい ぱーと2',
-        katakana: 'デューン スナノワクセイ パート2',
-        originalEn: 'Dune: Part Two',
-        originalJa: 'デューン パート2',
-        releaseDate: '2024-03-15',
-        year: 2024,
-        editions: ['standard'],
-        memo: '',
-        image: null,
-        posterUrl: null,
-        paletteIndex: 5,
-        addedAt: Math.floor(Date.now() / 1000) - 100
-      }
-    ];
+    const INITIAL_MOVIES = [];
 
-    // アプリ状態
     let movies = [];
     let currentFilter = 'all';
     let currentSort = 'addedDesc';
@@ -566,9 +496,147 @@
 
     function getTmdbApiKey() {
       try {
-        return (localStorage.getItem(TMDB_KEY_STORAGE) || '').trim();
+        return localStorage.getItem(TMDB_KEY_STORAGE) || '';
       } catch (e) {
         return '';
+      }
+    }
+
+    function compressImageFile(file, maxSize = 480, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('File read error'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Image load error'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width >= height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openIdb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB not supported'));
+          return;
+        }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function readFromIdb() {
+      try {
+        const db = await openIdb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(IDB_RECORD_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        console.warn('IndexedDB読み込みエラー:', e);
+        return null;
+      }
+    }
+
+    async function writeToIdb(payload) {
+      const db = await openIdb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        const req = store.put(payload, IDB_RECORD_KEY);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function loadMovies() {
+      const normalizeList = (list) => list.map((m, idx) => ({
+        id: m.id || 'm_migrated_' + idx + '_' + Date.now(),
+        title: m.title || '',
+        hiragana: m.hiragana || '',
+        katakana: m.katakana || '',
+        originalEn: m.originalEn || '',
+        originalJa: m.originalJa || '',
+        releaseDate: m.releaseDate || '',
+        year: m.year || null,
+        editions: Array.isArray(m.editions) && m.editions.length > 0 ? m.editions : ['standard'],
+        memo: m.memo || '',
+        image: m.image || null,
+        posterUrl: m.posterUrl || null,
+        paletteIndex: typeof m.paletteIndex === 'number' ? m.paletteIndex : ((m.title || '').length % POSTER_PALETTES.length),
+        addedAt: m.addedAt || Math.floor(Date.now() / 1000)
+      }));
+
+      // 1. まず大容量の IndexedDB から読み込み
+      const idbData = await readFromIdb();
+      const idbList = Array.isArray(idbData) ? idbData : (Array.isArray(idbData?.movies) ? idbData.movies : null);
+      if (idbList) {
+        movies = normalizeList(idbList);
+        renderGrid();
+        return;
+      }
+
+      // 2. 初回のみ旧 localStorage のデータを IndexedDB へ自動移行
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.movies) ? parsed.movies : null);
+          if (list) {
+            movies = normalizeList(list);
+            await saveMovies();
+            renderGrid();
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage読み込みエラー:', e);
+      }
+
+      movies = JSON.parse(JSON.stringify(INITIAL_MOVIES));
+      await saveMovies();
+      renderGrid();
+    }
+
+    async function saveMovies() {
+      const payload = {
+        version: DATA_VERSION,
+        updatedAt: new Date().toISOString(),
+        movies
+      };
+      try {
+        await writeToIdb(payload);
+      } catch (e) {
+        console.warn('IndexedDB保存エラー:', e);
+        showToast('保存に失敗しました。空き容量をご確認ください。');
       }
     }
 
@@ -585,7 +653,6 @@
 
     /**
      * PWA（ホーム画面に追加）用のManifestとiPhone用PNGアイコンを単一ファイル内で動的生成
-     * ※iOS SafariはSVGのapple-touch-iconに非対応なため、Canvasで180x180のPNGに変換する
      * デザイン：黒背景、角丸四角形（左上:白 → 右下:黄のグラデーション枠）、白文字「パン」＋黄文字「コレ」
      */
     function generatePngAppIcon(size = 180) {
@@ -605,11 +672,11 @@
         const ry = 20 * s;
         const rw = 140 * s;
         const rh = 140 * s;
-        const r = 24 * s; // 少し丸みを帯びた角
+        const r = 24 * s;
 
         const grad = ctx.createLinearGradient(rx, ry, rx + rw, ry + rh);
-        grad.addColorStop(0, '#ffffff'); // 左上：白
-        grad.addColorStop(1, '#facc15'); // 右下：黄色
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(1, '#facc15');
 
         ctx.strokeStyle = grad;
         ctx.lineWidth = 8 * s;
@@ -631,11 +698,9 @@
         ctx.textBaseline = 'middle';
         ctx.font = `900 ${46 * s}px "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif`;
 
-        // 白文字で「パン」
         ctx.fillStyle = '#ffffff';
         ctx.fillText('パン', size / 2, 66 * s);
 
-        // 黄色文字で「コレ」
         ctx.fillStyle = '#facc15';
         ctx.fillText('コレ', size / 2, 118 * s);
 
@@ -690,9 +755,6 @@
       }
     }
 
-    /**
-     * 内蔵DB + TMDB API 検索（リアルタイム予測変換＆自動取得用）
-     */
     async function searchMovieCandidates(query) {
       const q = (query || '').trim();
       if (!q) return { items: [], source: '内蔵DB' };
@@ -743,7 +805,6 @@
           };
         });
 
-        // タイトル重複を除外して結合（TMDB優先）
         const seen = new Set();
         const merged = [];
         for (const item of [...tmdbItems, ...localHits]) {
@@ -836,7 +897,6 @@
       document.getElementById('form-release-date').value = candidate.releaseDate || '';
       document.getElementById('form-year').value = candidate.year || (candidate.releaseDate ? Number(candidate.releaseDate.slice(0, 4)) : '');
 
-      // 自前パンフレット写真（custom_upload）が未設定の場合のみポスター画像を自動反映
       if (formImageSource !== 'custom_upload' && candidate.posterUrl) {
         formAutoPosterUrl = candidate.posterUrl;
         formImageSource = 'poster_auto';
@@ -853,59 +913,6 @@
       showToast('邦題から情報を自動入力しました');
     }
 
-    /**
-     * localStorageから所持パンフレットデータを読み込み
-     * 旧形式や将来のバージョン追加時でもデータを消さずに補完する
-     */
-    function loadMovies() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.movies) ? parsed.movies : null);
-          if (list) {
-            movies = list.map((m, idx) => ({
-              id: m.id || 'm_migrated_' + idx + '_' + Date.now(),
-              title: m.title || '',
-              hiragana: m.hiragana || '',
-              katakana: m.katakana || '',
-              originalEn: m.originalEn || '',
-              originalJa: m.originalJa || '',
-              releaseDate: m.releaseDate || '',
-              year: m.year || null,
-              editions: Array.isArray(m.editions) && m.editions.length > 0 ? m.editions : ['standard'],
-              memo: m.memo || '',
-              image: m.image || null,
-              posterUrl: m.posterUrl || null,
-              paletteIndex: typeof m.paletteIndex === 'number' ? m.paletteIndex : ((m.title || '').length % POSTER_PALETTES.length),
-              addedAt: m.addedAt || Math.floor(Date.now() / 1000)
-            }));
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn('localStorage読み込みエラー:', e);
-      }
-      movies = JSON.parse(JSON.stringify(INITIAL_MOVIES));
-      saveMovies();
-    }
-
-    function saveMovies() {
-      try {
-        const payload = {
-          version: DATA_VERSION,
-          updatedAt: new Date().toISOString(),
-          movies
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {
-        showToast('保存容量の上限に達しました。画像サイズを小さくしてください。');
-      }
-    }
-
-    /**
-     * 文字列正規化（ひらがな・カタカナ・記号ゆれを吸収）
-     */
     function normalizeText(str) {
       if (!str) return '';
       return str
@@ -931,9 +938,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    /**
-     * 画像未登録時のポスター風フォールバックSVG
-     */
     function createPosterSVG(movie) {
       const palette = POSTER_PALETTES[(movie.paletteIndex ?? 0) % POSTER_PALETTES.length];
       const [c1, c2, accent] = palette;
@@ -996,9 +1000,6 @@
       toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
     }
 
-    /**
-     * 3列ポスターグリッド描画
-     */
     function renderGrid() {
       const grid = document.getElementById('movie-grid');
       const empty = document.getElementById('empty-state');
@@ -1006,7 +1007,6 @@
       const filterStatus = document.getElementById('filter-status');
       const filterStatusText = document.getElementById('filter-status-text');
 
-      // 総所持冊数（エディション合計）
       const totalPamphlets = movies.reduce((sum, m) => sum + (m.editions?.length || 1), 0);
       totalOwnedEl.textContent = totalPamphlets;
 
@@ -1078,9 +1078,6 @@
       });
     }
 
-    /**
-     * リアルタイム予測変換ドロップダウン描画
-     */
     function renderSuggestDropdown(query) {
       const dropdown = document.getElementById('suggest-dropdown');
       const list = document.getElementById('suggest-list');
@@ -1144,9 +1141,6 @@
       });
     }
 
-    /**
-     * 詳細モーダル
-     */
     function openDetailModal(id) {
       const movie = movies.find(m => m.id === id);
       if (!movie) return;
@@ -1201,7 +1195,6 @@
           </div>
         </div>
 
-        <!-- エディションのワンタップ切替 -->
         <div>
           <h4 class="text-xs font-bold text-zinc-300 mb-2">所持エディション（タップで切替）</h4>
           <div class="grid grid-cols-2 gap-2">
@@ -1209,13 +1202,11 @@
           </div>
         </div>
 
-        <!-- メモ -->
         <div class="bg-theater-bg border border-theater-border rounded-xl p-3.5">
           <h4 class="text-[11px] font-semibold text-zinc-400 mb-1">メモ</h4>
           <p class="text-xs text-zinc-200 leading-relaxed whitespace-pre-wrap">${movie.memo ? escapeHtml(movie.memo) : '<span class="text-zinc-600">メモはまだありません</span>'}</p>
         </div>
 
-        <!-- 編集・削除 -->
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button type="button" id="detail-edit-btn" class="py-2.5 rounded-xl bg-theater-elevated border border-theater-border hover:border-theater-gold text-xs font-bold text-white transition-colors">
             詳細を編集
@@ -1251,22 +1242,22 @@
           showToast('エディションを更新しました');
         });
       });
-
-      document.getElementById('detail-image-input')?.addEventListener('change', (e) => {
+      document.getElementById('detail-image-input')?.addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
+        try {
+          const compressed = await compressImageFile(file);
           const idx = movies.findIndex(m => m.id === movie.id);
           if (idx !== -1) {
-            movies[idx].image = reader.result;
+            movies[idx].image = compressed;
             saveMovies();
             renderGrid();
             openDetailModal(movie.id);
-            showToast('表紙画像を更新しました');
+            showToast('表紙画像を更新しました（自動圧縮済）');
           }
-        };
-        reader.readAsDataURL(file);
+        } catch (err) {
+          showToast('画像の処理に失敗しました');
+        }
       });
 
       document.getElementById('detail-edit-btn')?.addEventListener('click', () => {
@@ -1293,9 +1284,6 @@
       document.getElementById('detail-modal').classList.add('hidden');
     }
 
-    /**
-     * 新規登録 / 編集モーダル
-     */
     function updateFormImagePreview() {
       const preview = document.getElementById('form-image-preview');
       const clearBtn = document.getElementById('form-image-clear');
@@ -1378,9 +1366,6 @@
       document.getElementById('form-modal').classList.add('hidden');
     }
 
-    /**
-     * 確認モーダル
-     */
     function openConfirmModal(title, text, onOk) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-text').textContent = text;
@@ -1404,9 +1389,6 @@
       renderGrid();
     }
 
-    /**
-     * イベント初期化
-     */
     function initEvents() {
       const searchInput = document.getElementById('search-input');
       const searchClear = document.getElementById('search-clear');
@@ -1454,11 +1436,9 @@
         }
       });
 
-      // ヘッダー＆空状態の登録ボタン
       document.getElementById('header-add-btn').addEventListener('click', () => openFormModal());
       document.getElementById('empty-add-btn').addEventListener('click', () => openFormModal());
 
-      // 絞り込みチップ・並び替え・リセット
       document.querySelectorAll('.filter-tab').forEach(tab => {
         tab.addEventListener('click', () => switchFilterTab(tab.dataset.filter));
       });
@@ -1474,7 +1454,6 @@
         switchFilterTab('all');
       });
 
-      // モーダル閉じる系
       document.getElementById('form-modal-close').addEventListener('click', closeFormModal);
       document.getElementById('form-modal-backdrop').addEventListener('click', closeFormModal);
       document.getElementById('detail-modal-close').addEventListener('click', closeDetailModal);
@@ -1487,7 +1466,6 @@
         if (typeof cb === 'function') cb();
       });
 
-      // JSONバックアップ（書き出し）
       document.getElementById('export-json-btn').addEventListener('click', () => {
         const payload = {
           app: 'PAMPH COLLECTION',
@@ -1508,7 +1486,6 @@
         showToast('バックアップJSONを保存しました');
       });
 
-      // JSON復元（読み込み・既存データとマージして消さない）
       document.getElementById('import-json-input').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -1607,17 +1584,17 @@
           refreshDuplicateWarning();
         });
       });
-
-      document.getElementById('form-image-input').addEventListener('change', (e) => {
+      document.getElementById('form-image-input').addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          formCurrentImageData = reader.result;
+        try {
+          const compressed = await compressImageFile(file);
+          formCurrentImageData = compressed;
           formImageSource = 'custom_upload';
           updateFormImagePreview();
-        };
-        reader.readAsDataURL(file);
+        } catch (err) {
+          showToast('画像の処理に失敗しました');
+        }
       });
 
       document.getElementById('form-image-clear').addEventListener('click', () => {
@@ -1628,7 +1605,6 @@
         updateFormImagePreview();
       });
 
-      // フォーム送信
       document.getElementById('movie-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const checkedEditions = Array.from(document.querySelectorAll('#form-editions input:checked')).map(cb => cb.value);
@@ -1678,11 +1654,9 @@
       });
     }
 
-    // 起動
     initPwaManifest();
-    loadMovies();
     initEvents();
-    renderGrid();
+    loadMovies();
   </script>
 </body>
 </html>
