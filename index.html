@@ -455,10 +455,10 @@
     const IDB_RECORD_KEY = 'collection_v1';
 
     const EDITION_META = {
-      standard: { label: '通常版', short: '通', badgeClass: 'bg-zinc-900/85 text-zinc-200 border border-zinc-500/50' },
-      deluxe: { label: '豪華版', short: '豪', badgeClass: 'bg-yellow-500/90 text-zinc-950 font-bold border border-yellow-300/80' },
-      special: { label: '特別・初回版', short: '特', badgeClass: 'bg-violet-500/90 text-white font-bold border border-violet-300/70' },
-      resale: { label: '再販版', short: '再', badgeClass: 'bg-emerald-500/90 text-zinc-950 font-bold border border-emerald-300/70' }
+      standard: { label: '通常版', short: '通常', badgeClass: 'bg-zinc-900/65 text-zinc-100 border border-zinc-400/35' },
+      deluxe: { label: '豪華版', short: '豪華', badgeClass: 'bg-yellow-500/75 text-zinc-950 font-bold border border-yellow-200/60' },
+      special: { label: '特別・初回版', short: '特別', badgeClass: 'bg-violet-500/75 text-white font-bold border border-violet-200/50' },
+      resale: { label: '再販版', short: '再販', badgeClass: 'bg-emerald-500/75 text-zinc-950 font-bold border border-emerald-200/50' }
     };
 
     const POSTER_PALETTES = [
@@ -1049,7 +1049,7 @@
         const badges = (movie.editions || []).map(ed => {
           const meta = EDITION_META[ed];
           if (!meta) return '';
-          return `<span class="px-1.5 py-0.5 rounded text-[9px] leading-none backdrop-blur-sm ${meta.badgeClass}">${meta.short}</span>`;
+          return `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-semibold leading-none backdrop-blur-md ${meta.badgeClass}">${meta.short}</span>`;
         }).join('');
 
         return `
